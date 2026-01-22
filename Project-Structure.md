@@ -1,11 +1,13 @@
 <!--
-status: planned
-related_issues: []
+status: partial
+related_issues: [1]
 -->
 
 # Project Structure
 
 ## Directory Layout
+
+The base `src/` directory structure is in place; file contents will be added in follow-up issues.
 
 ```
 harvey/
