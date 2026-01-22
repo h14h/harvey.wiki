@@ -1,3 +1,8 @@
+---
+status: planned
+related_issues: []
+---
+
 # Keybinds
 
 Harvey uses vim-inspired keyboard navigation with modal editing.

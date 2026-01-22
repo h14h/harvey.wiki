@@ -1,3 +1,8 @@
+---
+status: planned
+related_issues: []
+---
+
 # Open Decisions
 
 These decisions require team input before implementation can proceed. Each is tracked with a `needs-discussion` label in GitHub Issues.

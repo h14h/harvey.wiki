@@ -1,3 +1,8 @@
+---
+status: planned
+related_issues: []
+---
+
 # Architecture
 
 ## Overview

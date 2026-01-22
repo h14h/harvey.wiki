@@ -1,3 +1,8 @@
+---
+status: planned
+related_issues: []
+---
+
 # Harvey Wiki
 
 Harvey is a CLI application for long-running AI conversations with intelligent context management.
