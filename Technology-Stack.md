@@ -65,6 +65,8 @@ Key differences from better-sqlite3:
 |---------|---------|-------|
 | OpenAI | `openai` npm package | Official SDK, supports streaming |
 
+The OpenAI SDK is included as a runtime dependency in `package.json`.
+
 ```typescript
 import OpenAI from "openai";
 
