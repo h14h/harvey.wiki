@@ -1,6 +1,6 @@
 <!--
-status: planned
-related_issues: []
+status: implemented
+related_issues: [4]
 -->
 
 # Database Schema
@@ -10,6 +10,11 @@ related_issues: []
 Harvey uses SQLite for local data persistence. The database stores chats, messages, conversation summaries, and global configuration.
 
 **Location**: `~/.local/share/harvey/harvey.db` (recommended)
+
+## Implementation
+
+- Schema definitions live in `src/db/schema.ts` and are applied via `applySchema`.
+- Database initialization and directory creation live in `src/db/connection.ts`.
 
 ## Entity Relationship
 

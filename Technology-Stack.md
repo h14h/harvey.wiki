@@ -1,6 +1,6 @@
 <!--
-status: planned
-related_issues: []
+status: partial
+related_issues: [2]
 -->
 
 # Technology Stack

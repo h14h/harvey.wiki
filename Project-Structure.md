@@ -1,13 +1,13 @@
 <!--
 status: partial
-related_issues: [1]
+related_issues: [1, 3]
 -->
 
 # Project Structure
 
 ## Directory Layout
 
-The base `src/` directory structure is in place; file contents will be added in follow-up issues.
+The base `src/` directory structure is in place; foundational files are landing in the phase 1 issues.
 
 ```
 harvey/
