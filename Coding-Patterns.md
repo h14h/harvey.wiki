@@ -1,7 +1,7 @@
----
+<!--
 status: planned
 related_issues: []
----
+-->
 
 # Coding Patterns
 
