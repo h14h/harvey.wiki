@@ -1,0 +1,249 @@
+# Coding Patterns
+
+## Repository Pattern
+
+All database access goes through repository classes. This encapsulates SQL and provides type-safe interfaces.
+
+### Structure
+
+```typescript
+// src/db/repositories/chats.ts
+import { Database } from "bun:sqlite";
+import type { Chat } from "@/types";
+
+export class ChatRepository {
+  private db: Database;
+
+  constructor(db: Database) {
+    this.db = db;
+  }
+
+  create(data: { title: string; anchorPrompt: string }): Chat {
+    const now = Date.now();
+    const stmt = this.db.prepare(`
+      INSERT INTO chats (title, anchor_prompt, turn_count, created_at, updated_at)
+      VALUES (?, ?, 0, ?, ?)
+    `);
+
+    const result = stmt.run(data.title, data.anchorPrompt, now, now);
+
+    return this.getById(Number(result.lastInsertRowid))!;
+  }
+
+  getById(id: number): Chat | null {
+    const stmt = this.db.prepare("SELECT * FROM chats WHERE id = ?");
+    const row = stmt.get(id) as DbChat | null;
+    return row ? this.mapToChat(row) : null;
+  }
+
+  private mapToChat(row: DbChat): Chat {
+    return {
+      id: row.id,
+      title: row.title,
+      anchorPrompt: row.anchor_prompt,
+      anchorSummary: row.anchor_summary,
+      turnCount: row.turn_count,
+      createdAt: row.created_at,
+      updatedAt: row.updated_at,
+    };
+  }
+}
+
+// Database row type (snake_case)
+interface DbChat {
+  id: number;
+  title: string;
+  anchor_prompt: string;
+  anchor_summary: string | null;
+  turn_count: number;
+  created_at: number;
+  updated_at: number;
+}
+```
+
+### Key Principles
+
+1. **Constructor injection**: Pass database instance to constructor
+2. **Prepared statements**: Use `db.prepare()` for all queries
+3. **Type mapping**: Convert snake_case DB columns to camelCase TS
+4. **Null handling**: Return `null` for not-found, not undefined
+
+## Error Handling
+
+### Custom Error Classes
+
+```typescript
+// src/types/errors.ts
+export class HarveyError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "HarveyError";
+  }
+}
+
+export class ConfigError extends HarveyError {
+  constructor(message: string) {
+    super(message);
+    this.name = "ConfigError";
+  }
+}
+
+export class ApiError extends HarveyError {
+  constructor(message: string, public statusCode?: number) {
+    super(message);
+    this.name = "ApiError";
+  }
+}
+
+export class DatabaseError extends HarveyError {
+  constructor(message: string) {
+    super(message);
+    this.name = "DatabaseError";
+  }
+}
+```
+
+### Error Handling Pattern
+
+```typescript
+async function sendMessage(chatId: number, content: string): Promise<void> {
+  try {
+    const context = await assembleContext(chatId, content);
+    const response = await streamCompletion(context);
+    await saveMessages(chatId, content, response);
+  } catch (error) {
+    if (error instanceof ApiError) {
+      // Handle API-specific errors (rate limit, auth, etc.)
+      if (error.statusCode === 429) {
+        // Rate limited - show retry message
+      }
+    } else if (error instanceof DatabaseError) {
+      // Handle database errors
+    } else {
+      // Unknown error - log and show generic message
+      console.error("Unexpected error:", error);
+    }
+    throw error; // Re-throw for UI to handle
+  }
+}
+```
+
+## Async Patterns
+
+### Streaming Responses
+
+Use async generators for streaming:
+
+```typescript
+async function* streamCompletion(
+  client: OpenAI,
+  messages: ChatMessage[]
+): AsyncGenerator<string> {
+  const stream = await client.chat.completions.create({
+    model: "gpt-4",
+    messages,
+    stream: true,
+  });
+
+  for await (const chunk of stream) {
+    const content = chunk.choices[0]?.delta?.content;
+    if (content) {
+      yield content;
+    }
+  }
+}
+
+// Usage
+let fullResponse = "";
+for await (const chunk of streamCompletion(client, messages)) {
+  fullResponse += chunk;
+  updateUI(chunk); // Incremental update
+}
+```
+
+### Parallel Operations
+
+When operations are independent, run in parallel:
+
+```typescript
+// Good - parallel
+const [chat, messages, summary] = await Promise.all([
+  chatRepo.getById(chatId),
+  messageRepo.getLastNTurns(chatId, 4),
+  summaryRepo.getLatest(chatId, "history"),
+]);
+
+// Bad - sequential (when not needed)
+const chat = await chatRepo.getById(chatId);
+const messages = await messageRepo.getLastNTurns(chatId, 4);
+const summary = await summaryRepo.getLatest(chatId, "history");
+```
+
+## File Operations
+
+Always use Bun's file APIs:
+
+```typescript
+// Reading
+const content = await Bun.file("path").text();
+const data = await Bun.file("path").json();
+const exists = await Bun.file("path").exists();
+
+// Writing
+await Bun.write("path", content);
+await Bun.write("path", JSON.stringify(data, null, 2));
+```
+
+## Timestamps
+
+Use Unix timestamps (milliseconds) consistently:
+
+```typescript
+const now = Date.now();
+
+// In SQL
+const stmt = db.prepare(`
+  INSERT INTO chats (..., created_at, updated_at)
+  VALUES (..., ?, ?)
+`);
+stmt.run(..., now, now);
+
+// Formatting for display (future)
+const date = new Date(timestamp);
+```
+
+## Type Guards
+
+Use type guards for runtime validation:
+
+```typescript
+function isChat(value: unknown): value is Chat {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    typeof (value as Chat).id === "number" &&
+    typeof (value as Chat).title === "string"
+  );
+}
+
+function assertChat(value: unknown): asserts value is Chat {
+  if (!isChat(value)) {
+    throw new Error("Invalid chat object");
+  }
+}
+```
+
+## Naming Conventions
+
+| Context | Convention | Example |
+|---------|------------|---------|
+| TypeScript | camelCase | `anchorPrompt`, `turnCount` |
+| Database columns | snake_case | `anchor_prompt`, `turn_count` |
+| Files | kebab-case | `chat-list.tsx`, `open-ai.ts` |
+| Constants | SCREAMING_SNAKE | `MAX_TURNS`, `DEFAULT_MODEL` |
+
+## Related Issues
+
+- #6 - OpenAI integration (streaming pattern)
+- #11-14 - Repositories (repository pattern)
+- #24 - Error handling

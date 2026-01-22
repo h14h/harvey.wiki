@@ -1,0 +1,152 @@
+# Technology Stack
+
+## Runtime & Language
+
+| Technology | Choice | Rationale |
+|------------|--------|-----------|
+| Runtime | **Bun** | Fast, batteries-included, single executable builds |
+| Language | **TypeScript** | Type safety, better DX |
+
+### Bun over Node.js
+
+Use Bun for everything:
+
+```bash
+# Running files
+bun <file>              # NOT node or ts-node
+
+# Package management
+bun install             # NOT npm/yarn/pnpm
+bun add <package>
+bunx <package>          # NOT npx
+
+# Scripts
+bun run <script>
+
+# Building
+bun build --compile     # Single executable output
+```
+
+## Database
+
+| Technology | Choice | Rationale |
+|------------|--------|-----------|
+| Database | **SQLite** via `bun:sqlite` | Zero config, embedded, fast |
+
+### bun:sqlite over better-sqlite3
+
+**Always use the built-in `bun:sqlite` module.** Do NOT install `better-sqlite3`.
+
+```typescript
+// Correct
+import { Database } from "bun:sqlite";
+
+const db = new Database("harvey.db");
+const stmt = db.prepare("SELECT * FROM chats WHERE id = ?");
+const chat = stmt.get(chatId);
+
+// Wrong - do not use
+import Database from "better-sqlite3";  // NO
+```
+
+Key differences from better-sqlite3:
+- Import path is `"bun:sqlite"` (no package to install)
+- API is similar but not identical
+- See Bun docs for full API reference
+
+## External APIs
+
+| Service | Library | Notes |
+|---------|---------|-------|
+| OpenAI | `openai` npm package | Official SDK, supports streaming |
+
+```typescript
+import OpenAI from "openai";
+
+const client = new OpenAI({ apiKey: config.openai_api_key });
+
+// Streaming
+const stream = await client.chat.completions.create({
+  model: "gpt-4",
+  messages: [...],
+  stream: true,
+});
+
+for await (const chunk of stream) {
+  const content = chunk.choices[0]?.delta?.content;
+  if (content) process.stdout.write(content);
+}
+```
+
+## File System
+
+Use Bun's file APIs instead of Node's `fs`:
+
+```typescript
+// Reading files
+const file = Bun.file("config.json");
+const text = await file.text();
+const json = await file.json();
+
+// Writing files
+await Bun.write("output.txt", "content");
+await Bun.write("data.json", JSON.stringify(data));
+
+// Checking existence
+const exists = await Bun.file("path").exists();
+```
+
+## Environment Variables
+
+Bun automatically loads `.env` files. **Do NOT install dotenv.**
+
+```typescript
+// Just access directly
+const apiKey = process.env.OPENAI_API_KEY;
+
+// Or use Bun.env
+const apiKey = Bun.env.OPENAI_API_KEY;
+```
+
+## Shell Commands
+
+Use `Bun.$` for shell commands (not `execa`):
+
+```typescript
+import { $ } from "bun";
+
+// Simple command
+const result = await $`ls -la`.text();
+
+// With variables (auto-escaped)
+const file = "my file.txt";
+await $`cat ${file}`;
+
+// Spawn fzf for search
+const proc = Bun.spawn(["fzf"], { stdin: "pipe" });
+```
+
+## External Dependencies
+
+| Dependency | Purpose | Installation |
+|------------|---------|--------------|
+| fzf | Fuzzy search for chats | User must install separately |
+
+fzf is a **runtime dependency** that users must have installed on their system. Handle gracefully if missing.
+
+## TUI Framework
+
+**Decision pending.** See [[Open-Decisions#tui-framework]].
+
+Options under consideration:
+- Ink (React-based)
+- Blessed (mature, low-level)
+- Custom implementation
+
+## Related Issues
+
+- #2 - Install dependencies
+- #4 - Database setup (bun:sqlite)
+- #6 - OpenAI integration
+- #15 - TUI framework decision
+- #22 - fzf integration
