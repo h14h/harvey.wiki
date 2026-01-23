@@ -1,6 +1,6 @@
 <!--
 status: partial
-related_issues: [7, 9]
+related_issues: [7, 9, 10]
 -->
 
 # Architecture
@@ -45,7 +45,8 @@ Implementation lives in `src/services/context.ts`.
 
 ## Summarization Strategy
 
-Implementation lives in `src/services/summarization.ts`.
+Implementation lives in `src/services/summarization.ts`. Title generation lives in
+`src/services/titles.ts`.
 
 ### When Summaries Regenerate
 
