@@ -1,6 +1,6 @@
 <!--
 status: partial
-related_issues: [6, 11, 12, 14, 35]
+related_issues: [6, 11, 12, 14, 35, 39]
 -->
 
 # Coding Patterns
@@ -321,6 +321,50 @@ For intentional violations, use biome-ignore:
 useStdin(({ stdin }) => { ... });
 ```
 
+## React Hooks Patterns
+
+### Stable Function References
+
+When custom hooks return functions that will be used as dependencies in `useEffect` or passed to child components, **always wrap them in `useCallback`** to prevent infinite re-render loops.
+
+**Problem**: Without `useCallback`, functions are recreated on every render. If these functions are used in `useEffect` dependencies, the effect runs every render, causing an infinite loop.
+
+```typescript
+// BAD - creates new functions on every render
+export function useInputTextActions() {
+  const dispatch = useAppDispatch();
+
+  return {
+    setText: (text: string) => dispatch({ type: "setInputText", text }),  // New fn each render!
+    clear: () => dispatch({ type: "clearInput" }),
+  };
+}
+
+// GOOD - stable function references
+export function useInputTextActions() {
+  const dispatch = useAppDispatch();
+
+  const setText = useCallback(
+    (text: string) => dispatch({ type: "setInputText", text }),
+    [dispatch]
+  );
+  const clear = useCallback(
+    () => dispatch({ type: "clearInput" }),
+    [dispatch]
+  );
+
+  return { setText, clear };
+}
+```
+
+**When to use `useCallback`**:
+- Functions returned from custom hooks
+- Functions passed as props to child components
+- Functions used as `useEffect` dependencies
+- Event handlers that are dependencies of other hooks
+
+See `src/ui/store/index.tsx` for examples: `useInputTextActions`, `useModal`, `useStreaming`.
+
 ## Related Issues
 
 - #6 - OpenAI integration (streaming pattern)
@@ -328,3 +372,4 @@ useStdin(({ stdin }) => { ... });
 - #12 - Message repository (turn-based queries)
 - #24 - Error handling
 - #35 - Add Biome linter and pre-commit hooks
+- #39 - Fix maximum update depth error (useCallback pattern)

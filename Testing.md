@@ -1,6 +1,6 @@
 <!--
 status: implemented
-related_issues: [22, 25, 38]
+related_issues: [22, 25, 38, 39]
 -->
 
 # Testing
@@ -143,6 +143,62 @@ test("streams response chunks", async () => {
 });
 ```
 
+### Testing React Hooks
+
+For testing React hooks (especially those that return functions), use `@testing-library/react`:
+
+```typescript
+// tests/store-hooks.test.tsx
+import { describe, expect, test } from "bun:test";
+import { renderHook } from "@testing-library/react";
+import { StoreProvider, useInputTextActions } from "../src/ui/store";
+
+function wrapper({ children }: { children: ReactNode }) {
+  return <StoreProvider>{children}</StoreProvider>;
+}
+
+describe("useInputTextActions", () => {
+  test("returns stable function references across re-renders", () => {
+    const { result, rerender } = renderHook(() => useInputTextActions(), { wrapper });
+
+    const initialClear = result.current.clear;
+
+    // Trigger a re-render
+    rerender();
+
+    // Function reference should be stable (same object)
+    expect(result.current.clear).toBe(initialClear);
+  });
+});
+```
+
+#### DOM Environment Setup
+
+React hook tests require a DOM environment. This is configured in `bunfig.toml`:
+
+```toml
+[test]
+preload = ["./tests/setup-dom.ts"]
+```
+
+The setup file (`tests/setup-dom.ts`) uses happy-dom to provide DOM globals:
+
+```typescript
+import { Window } from "happy-dom";
+
+const window = new Window({ url: "https://localhost:8080/" });
+
+Object.assign(globalThis, {
+  window,
+  document: window.document,
+  navigator: window.navigator,
+  HTMLElement: window.HTMLElement,
+  customElements: window.customElements,
+});
+```
+
+**Note**: This DOM environment affects all tests. If a test uses a browser-detecting library (like OpenAI client), you may need to pass browser-specific options (e.g., `dangerouslyAllowBrowser: true`).
+
 ### Testing External Commands
 
 For utilities that spawn external processes (like fzf):
@@ -266,3 +322,4 @@ export const testMessages = [
 ## Related Issues
 
 - #25 - Testing and bug fixes
+- #39 - React hook stability tests
