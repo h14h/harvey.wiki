@@ -1,6 +1,6 @@
 <!--
 status: partial
-related_issues: [16, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 29]
+related_issues: [16, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29]
 -->
 
 # Harvey Wiki
@@ -61,4 +61,4 @@ Before starting an issue, check these wiki pages:
 | #22 fzf search | [[Technology-Stack]] | implemented |
 | #25 Testing | [[Testing]] |
 | #27 Build script | [[Project-Structure]] | implemented |
-| #28 Installation docs | [[Technology-Stack]] |
+| #28 Installation docs | [[Technology-Stack]] | implemented |

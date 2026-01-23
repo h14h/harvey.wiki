@@ -1,6 +1,6 @@
 <!--
 status: partial
-related_issues: [2, 6, 15, 22, 27]
+related_issues: [2, 6, 15, 22, 27, 28]
 -->
 
 # Technology Stack
@@ -229,3 +229,4 @@ yum install fzf  # Fedora/RHEL
 - #15 - TUI framework decision
 - #22 - fzf integration
 - #27 - Build script for distribution
+- #28 - Installation documentation
