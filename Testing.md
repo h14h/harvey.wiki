@@ -1,6 +1,6 @@
 <!--
 status: implemented
-related_issues: [22, 25]
+related_issues: [22, 25, 38]
 -->
 
 # Testing
@@ -161,7 +161,7 @@ describe("searchChatsWithFzf", () => {
   test("handles command not found gracefully", async () => {
     Bun.spawn = mock(() => {
       throw new Error("ENOENT");
-    });
+    }) as unknown as typeof Bun.spawn;
 
     const result = await searchChatsWithFzf(chats);
 
@@ -179,11 +179,12 @@ describe("searchChatsWithFzf", () => {
       },
     });
 
+    // Use FileSink API (write/end) instead of getWriter
     Bun.spawn = mock(() => ({
-      stdin: { getWriter: () => ({ write: async () => {}, close: async () => {} }) },
+      stdin: { write: () => 0, end: () => 0 },
       stdout: mockStdout,
       exited: Promise.resolve(0),
-    }));
+    })) as unknown as typeof Bun.spawn;
 
     const result = await searchChatsWithFzf(chats);
 
