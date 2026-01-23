@@ -1,6 +1,6 @@
 <!--
 status: partial
-related_issues: [6, 11, 12, 14]
+related_issues: [6, 11, 12, 14, 35]
 -->
 
 # Coding Patterns
@@ -275,9 +275,56 @@ function assertChat(value: unknown): asserts value is Chat {
 | Files | kebab-case | `chat-list.tsx`, `open-ai.ts` |
 | Constants | SCREAMING_SNAKE | `MAX_TURNS`, `DEFAULT_MODEL` |
 
+## Code Style & Linting
+
+The project uses **Biome** for linting and formatting. Configuration is in `biome.json`.
+
+### Key Style Rules
+
+- **Indentation**: Tabs (2 width)
+- **Quotes**: Double quotes for strings
+- **Line width**: 100 characters
+- **Semicolons**: Required
+- **Trailing commas**: ES5 style
+
+### Lint Rules
+
+- Recommended rules enabled
+- `noUnusedVariables`: error
+- `noUnusedImports`: error
+- `useExhaustiveDependencies`: warn
+- `noExplicitAny`: warn
+- `noNonNullAssertion`: warn
+
+### Running the Linter
+
+```bash
+# Check only
+bun run lint
+
+# Auto-fix issues
+bun run lint:fix
+
+# Format all files
+bun run format
+
+# Full check (lint + typecheck)
+bun run check
+```
+
+### Biome Ignore Comments
+
+For intentional violations, use biome-ignore:
+
+```typescript
+// biome-ignore lint/correctness/useHookAtTopLevel: Intentionally called at module level for global stdin setup in CLI
+useStdin(({ stdin }) => { ... });
+```
+
 ## Related Issues
 
 - #6 - OpenAI integration (streaming pattern)
 - #11-14 - Repositories (repository pattern)
 - #12 - Message repository (turn-based queries)
 - #24 - Error handling
+- #35 - Add Biome linter and pre-commit hooks

@@ -1,6 +1,6 @@
 <!--
 status: partial
-related_issues: [2, 6, 15, 22, 27, 28]
+related_issues: [2, 6, 15, 22, 27, 28, 35]
 -->
 
 # Technology Stack
@@ -213,6 +213,53 @@ apt install fzf  # Debian/Ubuntu
 yum install fzf  # Fedora/RHEL
 ```
 
+## Linting & Code Quality
+
+| Tool | Choice | Rationale |
+|------|--------|-----------|
+| Linter/Formatter | **Biome** | Fast, all-in-one tooling for linting and formatting |
+| Git Hooks | **simple-git-hooks** | Easy pre-commit hook management |
+
+### Biome Setup
+
+Biome is configured in `biome.json` with:
+- Recommended lint rules for TypeScript and React
+- Formatter with tabs, double quotes, 100 char line width
+- Automatic import sorting
+- Ignores: `wiki/`, `node_modules/`, `dist/`
+
+```bash
+# Run linter (check only)
+bun run lint
+
+# Auto-fix lint issues
+bun run lint:fix
+
+# Format all files
+bun run format
+
+# Run full check (lint + typecheck)
+bun run check
+```
+
+### Pre-commit Hooks
+
+Pre-commit hooks run `bun run check` automatically via simple-git-hooks:
+
+```json
+// package.json
+{
+  "simple-git-hooks": {
+    "pre-commit": "bun run check"
+  }
+}
+```
+
+To skip the hook temporarily:
+```bash
+SKIP_SIMPLE_GIT_HOOKS=1 git commit
+```
+
 ## TUI Framework
 
 **Ink** is the chosen TUI framework.
@@ -230,3 +277,4 @@ yum install fzf  # Fedora/RHEL
 - #22 - fzf integration
 - #27 - Build script for distribution
 - #28 - Installation documentation
+- #35 - Add Biome linter and pre-commit hooks
