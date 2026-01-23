@@ -163,7 +163,7 @@ Integration test: Create mock stdin/stdout, run loop, verify behavior.
 1. **Core Types and Input Parser** - Type definitions, stdin byte parsing (implemented)
 2. **State Reducer** - Pure state transition function (implemented)
 3. **Keybind Resolution** - Map keys to actions/commands
-4. **ANSI Utilities and Layout** - Escape codes, screen regions
+4. **ANSI Utilities and Layout** - Escape codes, screen regions (implemented)
 5. **Renderer** - State to ANSI output
 6. **Main Loop and Integration** - Wire everything together
 7. **Cleanup** - Remove old Ink-based code
