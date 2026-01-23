@@ -1,6 +1,6 @@
 <!--
 status: partial
-related_issues: [6, 11]
+related_issues: [6, 11, 12]
 -->
 
 # Coding Patterns
@@ -258,4 +258,5 @@ function assertChat(value: unknown): asserts value is Chat {
 
 - #6 - OpenAI integration (streaming pattern)
 - #11-14 - Repositories (repository pattern)
+- #12 - Message repository (turn-based queries)
 - #24 - Error handling
