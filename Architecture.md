@@ -1,6 +1,6 @@
 <!--
 status: partial
-related_issues: [7]
+related_issues: [7, 9]
 -->
 
 # Architecture
@@ -44,6 +44,8 @@ Implementation lives in `src/services/context.ts`.
 | Recent | Variable | `messages` (last 4 turns) | Full recent context |
 
 ## Summarization Strategy
+
+Implementation lives in `src/services/summarization.ts`.
 
 ### When Summaries Regenerate
 
