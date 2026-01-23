@@ -1,6 +1,6 @@
 <!--
 status: partial
-related_issues: [6]
+related_issues: [6, 11]
 -->
 
 # Coding Patterns
@@ -13,49 +13,15 @@ All database access goes through repository classes. This encapsulates SQL and p
 
 ```typescript
 // src/db/repositories/chats.ts
-import { Database } from "bun:sqlite";
+import type { Database } from "bun:sqlite";
 import type { Chat } from "@/types";
 
-export class ChatRepository {
-  private db: Database;
-
-  constructor(db: Database) {
-    this.db = db;
-  }
-
-  create(data: { title: string; anchorPrompt: string }): Chat {
-    const now = Date.now();
-    const stmt = this.db.prepare(`
-      INSERT INTO chats (title, anchor_prompt, turn_count, created_at, updated_at)
-      VALUES (?, ?, 0, ?, ?)
-    `);
-
-    const result = stmt.run(data.title, data.anchorPrompt, now, now);
-
-    return this.getById(Number(result.lastInsertRowid))!;
-  }
-
-  getById(id: number): Chat | null {
-    const stmt = this.db.prepare("SELECT * FROM chats WHERE id = ?");
-    const row = stmt.get(id) as DbChat | null;
-    return row ? this.mapToChat(row) : null;
-  }
-
-  private mapToChat(row: DbChat): Chat {
-    return {
-      id: row.id,
-      title: row.title,
-      anchorPrompt: row.anchor_prompt,
-      anchorSummary: row.anchor_summary,
-      turnCount: row.turn_count,
-      createdAt: row.created_at,
-      updatedAt: row.updated_at,
-    };
-  }
+export interface ChatRepository {
+  create(data: { title: string; anchorPrompt: string }): Chat;
+  getById(id: number): Chat | null;
 }
 
-// Database row type (snake_case)
-interface DbChat {
+type ChatRow = {
   id: number;
   title: string;
   anchor_prompt: string;
@@ -63,12 +29,51 @@ interface DbChat {
   turn_count: number;
   created_at: number;
   updated_at: number;
+};
+
+const toChat = (row: ChatRow): Chat => ({
+  id: row.id,
+  title: row.title,
+  anchorPrompt: row.anchor_prompt,
+  anchorSummary: row.anchor_summary,
+  turnCount: row.turn_count,
+  createdAt: row.created_at,
+  updatedAt: row.updated_at,
+});
+
+export function createChatRepository(db: Database): ChatRepository {
+  const insertChat = db.prepare(
+    `INSERT INTO chats (title, anchor_prompt, created_at, updated_at)
+     VALUES (?, ?, ?, ?)`
+  );
+  const getByIdQuery = db.prepare(
+    `SELECT id, title, anchor_prompt, anchor_summary, turn_count, created_at, updated_at
+     FROM chats WHERE id = ?`
+  );
+
+  return {
+    create(data) {
+      const now = Date.now();
+      const result = insertChat.run(data.title, data.anchorPrompt, now, now);
+      const row = getByIdQuery.get(Number(result.lastInsertRowid)) as
+        | ChatRow
+        | null;
+      if (!row) {
+        throw new Error("Chat creation failed");
+      }
+      return toChat(row);
+    },
+    getById(id) {
+      const row = getByIdQuery.get(id) as ChatRow | null;
+      return row ? toChat(row) : null;
+    },
+  };
 }
 ```
 
 ### Key Principles
 
-1. **Constructor injection**: Pass database instance to constructor
+1. **Factory injection**: Pass database instance into repository creator
 2. **Prepared statements**: Use `db.prepare()` for all queries
 3. **Type mapping**: Convert snake_case DB columns to camelCase TS
 4. **Null handling**: Return `null` for not-found, not undefined
