@@ -150,7 +150,7 @@ Each module is unit testable without I/O:
 
 | Module | Test Approach |
 |--------|---------------|
-| Input parser | Feed byte buffers, verify InputEvent |
+| Input parser | Feed byte buffers (including multi-event buffers), verify InputEvent sequence |
 | Keybinds | Call resolveKeybind, verify actions/commands |
 | Reducer | Apply actions to state, verify new state |
 | Layout | Calculate for screen sizes, verify regions |
