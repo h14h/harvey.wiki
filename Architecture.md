@@ -1,6 +1,6 @@
 <!--
-status: planned
-related_issues: []
+status: partial
+related_issues: [7]
 -->
 
 # Architecture
@@ -12,6 +12,8 @@ Harvey maintains long-running conversations by intelligently managing context th
 ## Context Assembly
 
 Each API call to OpenAI includes messages in this exact order:
+
+Implementation lives in `src/services/context.ts`.
 
 ```
 ┌─────────────────────────────────────────────────────────┐
