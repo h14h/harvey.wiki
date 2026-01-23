@@ -1,6 +1,6 @@
 <!--
 status: partial
-related_issues: [2, 6, 15, 22]
+related_issues: [2, 6, 15, 22, 27]
 -->
 
 # Technology Stack
@@ -31,6 +31,38 @@ bun run <script>
 # Building
 bun build --compile     # Single executable output
 ```
+
+### Build Script (implemented)
+
+For creating release artifacts across all platforms, use the build script:
+
+```bash
+# Build with default version (0.1.0)
+bun run build
+
+# Build with specific version
+VERSION=1.0.0 bun run build
+
+# Custom output directory
+OUT_DIR=artifacts bun run build
+```
+
+The build script creates:
+- Binaries for linux-x64, darwin-x64, darwin-arm64, windows-x64
+- Compressed archives (tar.gz for Unix, zip for Windows)
+- SHA256 checksums for verification
+
+**Output structure:**
+```
+dist/
+├── harvey-0.1.0-linux-x64.tar.gz
+├── harvey-0.1.0-darwin-x64.tar.gz
+├── harvey-0.1.0-darwin-arm64.tar.gz
+├── harvey-0.1.0-windows-x64.zip
+└── checksums.txt
+```
+
+The build script lives at `scripts/build.ts` and can be used in CI/CD pipelines.
 
 ## Database
 
@@ -196,3 +228,4 @@ yum install fzf  # Fedora/RHEL
 - #6 - OpenAI integration
 - #15 - TUI framework decision
 - #22 - fzf integration
+- #27 - Build script for distribution
