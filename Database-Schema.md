@@ -1,6 +1,6 @@
 <!--
 status: implemented
-related_issues: [4]
+related_issues: [4, 13]
 -->
 
 # Database Schema
@@ -140,6 +140,7 @@ CREATE TABLE global_config (
 CREATE INDEX idx_messages_chat_id ON messages(chat_id);
 CREATE INDEX idx_messages_turn_number ON messages(chat_id, turn_number);
 CREATE INDEX idx_summaries_chat_id ON summaries(chat_id);
+CREATE INDEX idx_summaries_chat_type_turn ON summaries(chat_id, type, generated_at_turn);
 ```
 
 ## Common Queries
