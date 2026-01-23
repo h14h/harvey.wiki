@@ -1,6 +1,6 @@
 <!--
-status: planned
-related_issues: []
+status: partial
+related_issues: [8, 15]
 -->
 
 # Open Decisions
@@ -135,7 +135,7 @@ stdin.on("data", (key) => {
 
 **Issue**: #8
 
-**Status**: Undecided
+**Status**: Implemented (js-tiktoken)
 
 ### Question
 
@@ -209,16 +209,11 @@ function isWithinLimit(text: string, maxChars: number): boolean {
 3. **User display**: Status bar shows token counts
 4. **Summarization**: Prompts target specific token counts
 
-### Recommendation
+### Decision
 
-**Lean toward Option A** (tiktoken) if compatibility works, with Option B as fallback.
-
-### To Decide
-
-- [ ] Test tiktoken with Bun
-- [ ] If issues, evaluate accuracy of estimation
-- [ ] Decide acceptable accuracy threshold
-- [ ] Implement chosen approach
+Harvey uses `js-tiktoken` with the `gpt-4` encoding and falls back to
+`cl100k_base` if the model mapping is unavailable. This keeps token
+counts aligned with OpenAI while remaining compatible with Bun.
 
 ---
 

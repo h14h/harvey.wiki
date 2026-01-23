@@ -168,4 +168,4 @@ User provides anchor prompt
 - #7 - Context assembly implementation
 - #9 - Summarization service
 - #10 - Title generation
-- #8 - Token counting (see [[Open-Decisions]])
+- #8 - Token counting utility (js-tiktoken)
