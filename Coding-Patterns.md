@@ -1,6 +1,6 @@
 <!--
 status: partial
-related_issues: [6, 11, 12, 14, 35, 39, 40]
+related_issues: [6, 11, 12, 14, 35, 39, 40, 41]
 -->
 
 # Coding Patterns
@@ -388,6 +388,8 @@ export function isBackspace(
 
 export function isPrintableChar(input: string): boolean {
   if (!input) return false;
+  // Filter escape sequence fragments (see below)
+  if (isEscapeSequenceFragment(input)) return false;
   const code = input.charCodeAt(0);
   // Filter control chars (0-31) and DEL (127)
   return code >= 32 && code !== 127;
@@ -406,6 +408,35 @@ useInput((input, key) => {
     appendInput(input);
   }
 });
+```
+
+### Escape Sequence Fragment Filtering
+
+Terminal escape sequences (like Ctrl+Enter as `\x1b[27;5;13~`) can arrive split across multiple buffer reads. When this happens, the escape character (`\x1b`) comes in one read, and the rest (`[27;5;13~`) comes in the next. Without handling, these fragments get inserted as garbage text.
+
+```typescript
+// src/ui/utils/input.ts
+const CSI_FRAGMENT_PATTERN = /^\[[\d;]*[A-Za-z~]$/;
+
+export function isEscapeSequenceFragment(input: string): boolean {
+  if (!input || input.length < 2) return false;
+  // CSI escape sequence fragment: '[' + params + terminator
+  return CSI_FRAGMENT_PATTERN.test(input);
+}
+```
+
+The `StdinHandler` also explicitly handles Ctrl+Enter escape sequences:
+
+```typescript
+// In StdinHandler.tsx
+if (str.startsWith("\x1b[")) {
+  const code = str.slice(2);
+  // ... arrow key handling ...
+  // Ctrl+Enter: \x1b[13;5u or \x1b[27;5;13~
+  else if (code === "13;5u" || code.match(/^27;5;13~?$/) || code.match(/^13;5~$/)) {
+    handleStdinKey("", { ...key, return: true, ctrl: true });
+  }
+}
 ```
 
 ## Related Issues
