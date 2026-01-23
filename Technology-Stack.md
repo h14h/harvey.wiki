@@ -1,6 +1,6 @@
 <!--
 status: partial
-related_issues: [2]
+related_issues: [2, 6]
 -->
 
 # Technology Stack
@@ -84,6 +84,9 @@ for await (const chunk of stream) {
   if (content) process.stdout.write(content);
 }
 ```
+
+OpenAI integration is implemented in `src/services/openai.ts`, including
+streaming helpers, retries for transient failures, and error wrapping.
 
 ## File System
 

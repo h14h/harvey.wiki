@@ -1,6 +1,6 @@
 <!--
-status: planned
-related_issues: []
+status: partial
+related_issues: [6]
 -->
 
 # Coding Patterns
@@ -165,6 +165,8 @@ for await (const chunk of streamCompletion(client, messages)) {
   updateUI(chunk); // Incremental update
 }
 ```
+
+The implemented OpenAI helper lives in `src/services/openai.ts`.
 
 ### Parallel Operations
 
