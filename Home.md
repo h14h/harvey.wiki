@@ -1,6 +1,6 @@
 <!--
 status: partial
-related_issues: [16]
+related_issues: [16, 18]
 -->
 
 # Harvey Wiki
