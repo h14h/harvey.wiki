@@ -165,8 +165,8 @@ Integration test: Create mock stdin/stdout, run loop, verify behavior.
 3. **Keybind Resolution** - Map keys to actions/commands (implemented)
 4. **ANSI Utilities and Layout** - Escape codes, screen regions (implemented)
 5. **Renderer** - State to ANSI output (implemented)
-6. **Main Loop and Integration** - Wire everything together
-7. **Cleanup** - Remove old Ink-based code
+6. **Main Loop and Integration** - Wire everything together (implemented: `src/tui/loop.ts`, `src/tui/index.ts`)
+7. **Cleanup** - Remove old Ink-based code (pending)
 
 ## Files Affected
 
