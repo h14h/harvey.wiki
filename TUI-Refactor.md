@@ -1,5 +1,5 @@
 <!--
-status: planned
+status: partial
 related_issues: [42, 43, 44, 45, 46, 47, 48]
 -->
 
@@ -160,7 +160,7 @@ Integration test: Create mock stdin/stdout, run loop, verify behavior.
 
 ## Implementation Phases
 
-1. **Core Types and Input Parser** - Type definitions, stdin byte parsing
+1. **Core Types and Input Parser** - Type definitions, stdin byte parsing (implemented)
 2. **State Reducer** - Pure state transition function
 3. **Keybind Resolution** - Map keys to actions/commands
 4. **ANSI Utilities and Layout** - Escape codes, screen regions
