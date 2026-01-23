@@ -25,7 +25,7 @@ Harvey is a CLI application for long-running AI conversations with intelligent c
 | [[Configuration]] | Config file format and options | #5 |
 | [[Coding-Patterns]] | Bun APIs, repository pattern, error handling | #6, #11-14, #24 |
 | [[Testing]] | Test framework and practices | #25 |
-| [[Keybinds]] | Vim-style keyboard navigation spec | #17 |
+| [[Keybinds]] | Vim-style keyboard navigation spec | #17 (implemented) |
 | [[Open-Decisions]] | Decisions requiring team input | #8, #15 |
 
 ### By Phase

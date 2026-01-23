@@ -1,6 +1,6 @@
 <!--
-status: planned
-related_issues: []
+status: implemented
+related_issues: [17]
 -->
 
 # Keybinds
