@@ -58,5 +58,5 @@ Before starting an issue, check these wiki pages:
 | #11-14 Repositories | [[Database-Schema]], [[Coding-Patterns]] |
 | #15 TUI framework | [[Open-Decisions]] |
 | #16-21 TUI implementation | [[Keybinds]], [[Open-Decisions]] |
-| #22 fzf search | [[Technology-Stack]] |
+| #22 fzf search | [[Technology-Stack]] | implemented |
 | #25 Testing | [[Testing]] |

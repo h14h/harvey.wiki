@@ -1,6 +1,6 @@
 <!--
-status: planned
-related_issues: []
+status: implemented
+related_issues: [22, 25]
 -->
 
 # Testing
@@ -140,6 +140,57 @@ test("streams response chunks", async () => {
 
   expect(chunks.length).toBeGreaterThan(0);
   expect(chunks.join("")).toContain("expected content");
+});
+```
+
+### Testing External Commands
+
+For utilities that spawn external processes (like fzf):
+
+```typescript
+import { test, expect, mock, beforeEach } from "bun:test";
+import { searchChatsWithFzf } from "./fzf";
+
+describe("searchChatsWithFzf", () => {
+  let originalSpawn: typeof Bun.spawn;
+
+  beforeEach(() => {
+    originalSpawn = Bun.spawn;
+  });
+
+  test("handles command not found gracefully", async () => {
+    Bun.spawn = mock(() => {
+      throw new Error("ENOENT");
+    });
+
+    const result = await searchChatsWithFzf(chats);
+
+    expect(result.error).toBeTrue();
+    expect(result.errorMessage).toContain("not found");
+
+    Bun.spawn = originalSpawn;
+  });
+
+  test("parses command output correctly", async () => {
+    const mockStdout = new ReadableStream({
+      start(controller) {
+        controller.enqueue(new TextEncoder().encode("42:Selected Chat"));
+        controller.close();
+      },
+    });
+
+    Bun.spawn = mock(() => ({
+      stdin: { getWriter: () => ({ write: async () => {}, close: async () => {} }) },
+      stdout: mockStdout,
+      exited: Promise.resolve(0),
+    }));
+
+    const result = await searchChatsWithFzf(chats);
+
+    expect(result.chat?.id).toBe(42);
+
+    Bun.spawn = originalSpawn;
+  });
 });
 ```
 

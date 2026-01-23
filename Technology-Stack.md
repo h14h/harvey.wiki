@@ -1,6 +1,6 @@
 <!--
 status: partial
-related_issues: [2, 6, 15]
+related_issues: [2, 6, 15, 22]
 -->
 
 # Technology Stack
@@ -143,6 +143,43 @@ const proc = Bun.spawn(["fzf"], { stdin: "pipe" });
 | fzf | Fuzzy search for chats | User must install separately |
 
 fzf is a **runtime dependency** that users must have installed on their system. Handle gracefully if missing.
+
+### fzf Integration (implemented)
+
+Chat search is implemented in `src/utils/fzf.ts` with the following features:
+
+- **Trigger**: Press `/` in normal mode to open fzf search
+- **Format**: Chats are formatted as "id:title" for fzf input
+- **Selection**: Selected chat ID is parsed and chat is navigated to
+- **Error handling**: Graceful message when fzf is not installed
+
+```typescript
+// Example: Using the search utility
+import { searchChatsWithFzf } from "../utils/fzf";
+
+const result = await searchChatsWithFzf(chats);
+if (result.error) {
+  console.error(result.errorMessage);
+  return;
+}
+if (result.chat) {
+  navigateToChat(result.chat.id);
+}
+```
+
+**Installation instructions for users:**
+```bash
+# macOS
+brew install fzf
+
+# Linux
+git clone --depth 1 https://github.com/junegunn/fzf.git ~/.fzf
+~/.fzf/install
+
+# Or via package manager
+apt install fzf  # Debian/Ubuntu
+yum install fzf  # Fedora/RHEL
+```
 
 ## TUI Framework
 
