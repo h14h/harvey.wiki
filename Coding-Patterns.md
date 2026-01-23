@@ -1,6 +1,6 @@
 <!--
 status: partial
-related_issues: [6, 11, 12, 14, 35, 39]
+related_issues: [6, 11, 12, 14, 35, 39, 40]
 -->
 
 # Coding Patterns
@@ -365,6 +365,49 @@ export function useInputTextActions() {
 
 See `src/ui/store/index.tsx` for examples: `useInputTextActions`, `useModal`, `useStreaming`.
 
+## TUI Input Handling
+
+### Raw Mode Input Normalization
+
+When using raw stdin mode (via `useStdin` + `setRawMode`), Ink's `useInput` key detection can be bypassed. Backspace and other control characters may arrive as raw character values instead of setting `key.backspace = true`.
+
+```typescript
+// src/ui/utils/input.ts
+export function isBackspace(
+  input: string,
+  key: { backspace?: boolean; ctrl?: boolean }
+): boolean {
+  // Ink detected backspace
+  if (key.backspace) return true;
+  // Raw terminal backspace: DEL (0x7f) or BS (0x08)
+  if (input === "\x7f" || input === "\x08") return true;
+  // Ctrl+H (traditional terminal backspace)
+  if (key.ctrl && input === "h") return true;
+  return false;
+}
+
+export function isPrintableChar(input: string): boolean {
+  if (!input) return false;
+  const code = input.charCodeAt(0);
+  // Filter control chars (0-31) and DEL (127)
+  return code >= 32 && code !== 127;
+}
+```
+
+Use these utilities in modal input handlers:
+
+```typescript
+useInput((input, key) => {
+  if (isBackspace(input, key)) {
+    deleteChar();
+    return;
+  }
+  if (isPrintableChar(input)) {
+    appendInput(input);
+  }
+});
+```
+
 ## Related Issues
 
 - #6 - OpenAI integration (streaming pattern)
@@ -373,3 +416,4 @@ See `src/ui/store/index.tsx` for examples: `useInputTextActions`, `useModal`, `u
 - #24 - Error handling
 - #35 - Add Biome linter and pre-commit hooks
 - #39 - Fix maximum update depth error (useCallback pattern)
+- #40 - TUI input handling (raw mode backspace detection)

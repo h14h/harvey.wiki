@@ -1,6 +1,6 @@
 <!--
 status: implemented
-related_issues: [22, 25, 38, 39]
+related_issues: [22, 25, 38, 39, 40]
 -->
 
 # Testing
@@ -323,3 +323,4 @@ export const testMessages = [
 
 - #25 - Testing and bug fixes
 - #39 - React hook stability tests
+- #40 - Input handling utility tests (backspace detection)
