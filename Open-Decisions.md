@@ -1,5 +1,5 @@
 <!--
-status: partial
+status: implemented
 related_issues: [8, 15]
 -->
 
@@ -13,11 +13,16 @@ These decisions require team input before implementation can proceed. Each is tr
 
 **Issue**: #15
 
-**Status**: Undecided
+**Status**: Decided (Ink)
 
-### Question
+### Decision
 
-Which TUI framework should Harvey use for its terminal interface?
+Use **Ink** as the TUI framework.
+
+### Proof of Concept
+
+`src/ui/ink/poc.tsx` renders the target layout in Ink and supports basic input
+handling (quit on `q`/Esc). This validates layout and update behavior with Ink.
 
 ### Options
 
@@ -118,16 +123,10 @@ stdin.on("data", (key) => {
 3. **Layout**: Chat list + message view + input area
 4. **Future**: Syntax highlighting, images?
 
-### Recommendation
+### Outcome
 
-**TBD** - Need team input on priorities (speed-to-market vs. control).
-
-### To Decide
-
-- [ ] Team discusses trade-offs
-- [ ] Build small proof-of-concept with top choice
-- [ ] Validate keyboard handling works well
-- [ ] Make final decision
+Ink provides the component model and layout primitives we need, and the POC
+confirms it can render the main regions cleanly.
 
 ---
 

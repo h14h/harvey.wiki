@@ -1,6 +1,6 @@
 <!--
 status: partial
-related_issues: [2, 6]
+related_issues: [2, 6, 15]
 -->
 
 # Technology Stack
@@ -146,12 +146,11 @@ fzf is a **runtime dependency** that users must have installed on their system. 
 
 ## TUI Framework
 
-**Decision pending.** See [[Open-Decisions#tui-framework]].
+**Ink** is the chosen TUI framework.
 
-Options under consideration:
-- Ink (React-based)
-- Blessed (mature, low-level)
-- Custom implementation
+- React-based components with flexbox layout
+- Active maintenance with a healthy ecosystem
+- Proof-of-concept lives at `src/ui/ink/poc.tsx`
 
 ## Related Issues
 
