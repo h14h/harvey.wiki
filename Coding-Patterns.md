@@ -1,6 +1,6 @@
 <!--
 status: partial
-related_issues: [6, 11, 12]
+related_issues: [6, 11, 12, 14]
 -->
 
 # Coding Patterns
@@ -77,6 +77,27 @@ export function createChatRepository(db: Database): ChatRepository {
 2. **Prepared statements**: Use `db.prepare()` for all queries
 3. **Type mapping**: Convert snake_case DB columns to camelCase TS
 4. **Null handling**: Return `null` for not-found, not undefined
+
+### Singleton Tables
+
+For singleton tables like `global_config`, initialize the row on first access and enforce `id = 1`.
+
+```typescript
+const insertConfig = db.prepare(
+  `INSERT OR IGNORE INTO global_config (id, global_tone, global_tone_summary, updated_at)
+   VALUES (1, NULL, NULL, ?)`
+);
+
+function ensureRow(): GlobalConfigRow {
+  const now = Date.now();
+  insertConfig.run(now);
+  const row = getQuery.get() as GlobalConfigRow | null;
+  if (!row) {
+    throw new Error("Global config not initialized");
+  }
+  return row;
+}
+```
 
 ## Error Handling
 
