@@ -30,14 +30,12 @@ harvey/
 │   │   ├── titles.ts            # Title generation
 │   │   └── tokens.ts            # Token counting
 │   │
-│   ├── ui/
-│   │   ├── app.tsx              # Main TUI application
-│   │   ├── keybinds.ts          # Vim keybind handling
-│   │   └── components/
-│   │       ├── ChatList.tsx     # Sidebar chat list
-│   │       ├── MessageView.tsx  # Message display
-│   │       ├── InputArea.tsx    # User input
-│   │       └── StatusBar.tsx    # Status display
+│   ├── tui/
+│   │   ├── input/               # Input parsing + keybind resolution
+│   │   ├── state/               # Reducer and state helpers
+│   │   ├── render/              # ANSI rendering + layout
+│   │   ├── loop.ts              # Main event loop
+│   │   └── index.ts             # TUI entry point + service integration
 │   │
 │   ├── config/
 │   │   └── manager.ts           # Config file management
@@ -106,21 +104,28 @@ harvey/
 - Count tokens in text
 - Estimate context size
 
-### UI Layer (`src/ui/`)
+### TUI Layer (`src/tui/`)
 
-**app.tsx**
-- Main application component
-- Layout management
-- State coordination
+**input/**
+- Keyboard parsing and keybind resolution
+- Mode-aware command/action mapping
 
-**keybinds.ts**
-- Keyboard event handling
-- Mode management (normal/insert)
-- Command dispatch
+**state/**
+- Pure reducer for state transitions
+- State helpers for TUI interactions
 
-**components/**
-- Individual UI components
-- Self-contained rendering logic
+**render/**
+- ANSI escape utilities
+- Screen layout calculations
+- State-to-string rendering
+
+**loop.ts**
+- Raw terminal setup/teardown
+- Input → reducer → render cycle
+- Command handling integration
+
+**index.ts**
+- TUI entry point and service integration
 
 ### Config Layer (`src/config/`)
 

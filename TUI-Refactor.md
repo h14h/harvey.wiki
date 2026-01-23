@@ -1,15 +1,15 @@
 <!--
-status: partial
+status: implemented
 related_issues: [42, 43, 44, 45, 46, 47, 48]
 -->
 
 # TUI Refactor
 
-Replace the current Ink/React-based TUI with a minimal custom implementation using direct ANSI escape codes.
+Replaced the Ink/React-based TUI with a minimal custom implementation using direct ANSI escape codes.
 
 ## Motivation
 
-The current Ink-based implementation has accumulated significant technical debt:
+The previous Ink-based implementation accumulated significant technical debt:
 
 - **Modal duplication**: 50+ lines of identical input handling across 3 modal components
 - **Focus management**: Same focus area array hardcoded in 3 different places
@@ -166,14 +166,14 @@ Integration test: Create mock stdin/stdout, run loop, verify behavior.
 4. **ANSI Utilities and Layout** - Escape codes, screen regions (implemented)
 5. **Renderer** - State to ANSI output (implemented)
 6. **Main Loop and Integration** - Wire everything together (implemented: `src/tui/loop.ts`, `src/tui/index.ts`)
-7. **Cleanup** - Remove old Ink-based code (pending)
+7. **Cleanup** - Remove old Ink-based code (implemented)
 
 ## Files Affected
 
 ### Create
 - `src/tui/` directory with all modules
 
-### Delete (after completion)
+### Deleted
 - `src/ui/` directory (app.tsx, components/, keybinds/, store/, hooks/)
 
 ### Preserve

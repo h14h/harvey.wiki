@@ -13,16 +13,15 @@ These decisions require team input before implementation can proceed. Each is tr
 
 **Issue**: #15
 
-**Status**: Decided (Ink)
+**Status**: Decided (Custom ANSI TUI)
 
 ### Decision
 
-Use **Ink** as the TUI framework.
+Use a custom ANSI TUI with raw stdin parsing and direct rendering.
 
-### Proof of Concept
+### Implementation
 
-`src/ui/ink/poc.tsx` renders the target layout in Ink and supports basic input
-handling (quit on `q`/Esc). This validates layout and update behavior with Ink.
+The custom implementation lives in `src/tui/` and replaces the legacy Ink-based UI.
 
 ### Options
 
@@ -125,8 +124,8 @@ stdin.on("data", (key) => {
 
 ### Outcome
 
-Ink provides the component model and layout primitives we need, and the POC
-confirms it can render the main regions cleanly.
+The custom ANSI TUI provides full control over rendering and input handling
+without React/Ink dependencies.
 
 ---
 

@@ -317,127 +317,43 @@ bun run check
 For intentional violations, use biome-ignore:
 
 ```typescript
-// biome-ignore lint/correctness/useHookAtTopLevel: Intentionally called at module level for global stdin setup in CLI
-useStdin(({ stdin }) => { ... });
+// biome-ignore lint/suspicious/noExplicitAny: External dependency returns untyped payloads.
+function coercePayload(payload: unknown): any {
+  return payload;
+}
 ```
 
-## React Hooks Patterns
+## TUI State Patterns
 
-### Stable Function References
+### Pure Reducer Transitions
 
-When custom hooks return functions that will be used as dependencies in `useEffect` or passed to child components, **always wrap them in `useCallback`** to prevent infinite re-render loops.
-
-**Problem**: Without `useCallback`, functions are recreated on every render. If these functions are used in `useEffect` dependencies, the effect runs every render, causing an infinite loop.
+The TUI reducer should remain pure: no I/O, no timers, no repository calls. Keep side effects in the main loop and only return the next state for a given action.
 
 ```typescript
-// BAD - creates new functions on every render
-export function useInputTextActions() {
-  const dispatch = useAppDispatch();
+import { reducer } from "../src/tui/state/reducer";
 
-  return {
-    setText: (text: string) => dispatch({ type: "setInputText", text }),  // New fn each render!
-    clear: () => dispatch({ type: "clearInput" }),
-  };
-}
-
-// GOOD - stable function references
-export function useInputTextActions() {
-  const dispatch = useAppDispatch();
-
-  const setText = useCallback(
-    (text: string) => dispatch({ type: "setInputText", text }),
-    [dispatch]
-  );
-  const clear = useCallback(
-    () => dispatch({ type: "clearInput" }),
-    [dispatch]
-  );
-
-  return { setText, clear };
-}
+const nextState = reducer(state, { type: "INSERT_CHAR", char: "H" });
 ```
 
-**When to use `useCallback`**:
-- Functions returned from custom hooks
-- Functions passed as props to child components
-- Functions used as `useEffect` dependencies
-- Event handlers that are dependencies of other hooks
-
-See `src/ui/store/index.tsx` for examples: `useInputTextActions`, `useModal`, `useStreaming`.
+Use command handling for any async work:
+- Keybinds return commands (e.g., SEND_MESSAGE)
+- The loop executes commands and dispatches resulting actions
 
 ## TUI Input Handling
 
-### Raw Mode Input Normalization
+### Raw Input Parsing
 
-When using raw stdin mode (via `useStdin` + `setRawMode`), Ink's `useInput` key detection can be bypassed. Backspace and other control characters may arrive as raw character values instead of setting `key.backspace = true`.
-
-```typescript
-// src/ui/utils/input.ts
-export function isBackspace(
-  input: string,
-  key: { backspace?: boolean; ctrl?: boolean }
-): boolean {
-  // Ink detected backspace
-  if (key.backspace) return true;
-  // Raw terminal backspace: DEL (0x7f) or BS (0x08)
-  if (input === "\x7f" || input === "\x08") return true;
-  // Ctrl+H (traditional terminal backspace)
-  if (key.ctrl && input === "h") return true;
-  return false;
-}
-
-export function isPrintableChar(input: string): boolean {
-  if (!input) return false;
-  // Filter escape sequence fragments (see below)
-  if (isEscapeSequenceFragment(input)) return false;
-  const code = input.charCodeAt(0);
-  // Filter control chars (0-31) and DEL (127)
-  return code >= 32 && code !== 127;
-}
-```
-
-Use these utilities in modal input handlers:
+The TUI parses raw stdin buffers into normalized `InputEvent` values, then maps them into actions/commands.
 
 ```typescript
-useInput((input, key) => {
-  if (isBackspace(input, key)) {
-    deleteChar();
-    return;
-  }
-  if (isPrintableChar(input)) {
-    appendInput(input);
-  }
-});
+import { parseInput } from "../src/tui/input/parser";
+import { resolveKeybind } from "../src/tui/input/keybinds";
+
+const event = parseInput(buffer);
+const { actions, commands } = resolveKeybind(event, state.mode);
 ```
 
-### Escape Sequence Fragment Filtering
-
-Terminal escape sequences (like Ctrl+Enter as `\x1b[27;5;13~`) can arrive split across multiple buffer reads. When this happens, the escape character (`\x1b`) comes in one read, and the rest (`[27;5;13~`) comes in the next. Without handling, these fragments get inserted as garbage text.
-
-```typescript
-// src/ui/utils/input.ts
-const CSI_FRAGMENT_PATTERN = /^\[[\d;]*[A-Za-z~]$/;
-
-export function isEscapeSequenceFragment(input: string): boolean {
-  if (!input || input.length < 2) return false;
-  // CSI escape sequence fragment: '[' + params + terminator
-  return CSI_FRAGMENT_PATTERN.test(input);
-}
-```
-
-The `StdinHandler` also explicitly handles Ctrl+Enter escape sequences:
-
-```typescript
-// In StdinHandler.tsx
-if (str.startsWith("\x1b[")) {
-  const code = str.slice(2);
-  // ... arrow key handling ...
-  // Ctrl+Enter: \x1b[13;5u or \x1b[27;5;13~
-  else if (code === "13;5u" || code.match(/^27;5;13~?$/) || code.match(/^13;5~$/)) {
-    handleStdinKey("", { ...key, return: true, ctrl: true });
-  }
-}
-```
+Parser details (escape sequences, modifier decoding) live in `src/tui/input/parser.ts`.
 
 ## Related Issues
 
@@ -446,5 +362,4 @@ if (str.startsWith("\x1b[")) {
 - #12 - Message repository (turn-based queries)
 - #24 - Error handling
 - #35 - Add Biome linter and pre-commit hooks
-- #39 - Fix maximum update depth error (useCallback pattern)
-- #40 - TUI input handling (raw mode backspace detection)
+- #42-48 - TUI refactor (input parsing, reducer, renderer, loop)

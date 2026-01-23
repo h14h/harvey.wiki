@@ -223,7 +223,7 @@ yum install fzf  # Fedora/RHEL
 ### Biome Setup
 
 Biome is configured in `biome.json` with:
-- Recommended lint rules for TypeScript and React
+- Recommended lint rules for TypeScript
 - Formatter with tabs, double quotes, 100 char line width
 - Automatic import sorting
 - Ignores: `wiki/`, `node_modules/`, `dist/`
@@ -262,11 +262,11 @@ SKIP_SIMPLE_GIT_HOOKS=1 git commit
 
 ## TUI Framework
 
-**Ink** is the chosen TUI framework.
+Harvey uses a custom ANSI TUI implementation.
 
-- React-based components with flexbox layout
-- Active maintenance with a healthy ecosystem
-- Proof-of-concept lives at `src/ui/ink/poc.tsx`
+- Direct ANSI rendering and raw stdin parsing
+- No React/Ink dependencies
+- Core implementation lives in `src/tui/`
 
 ## Related Issues
 
