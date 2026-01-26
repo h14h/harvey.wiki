@@ -38,6 +38,8 @@ Default mode. Used for navigation and issuing commands.
 | `d` | Delete chat (with confirmation) |
 | `/` | Search chats (opens fzf) |
 
+When the chat list is empty, the UI shows a centered hint like "No chats yet / Press n to create one".
+
 ### Mode Switching
 
 | Key | Action |
