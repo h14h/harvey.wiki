@@ -63,6 +63,7 @@ Default mode. Used for navigation and issuing commands.
 | `Ctrl+l` | Redraw screen |
 
 The help overlay is centered and lists all keybindings. Press `?` or `Esc` to dismiss it.
+On small terminals it scales to fit and still shows the dismiss hint.
 
 ## Insert Mode
 
