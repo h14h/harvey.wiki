@@ -62,6 +62,8 @@ Default mode. Used for navigation and issuing commands.
 | `Esc` | Toggle help overlay |
 | `Ctrl+l` | Redraw screen |
 
+The help overlay is centered and lists all keybindings. Press `?` or `Esc` to dismiss it.
+
 ## Insert Mode
 
 Text input mode. Activated when typing messages.
