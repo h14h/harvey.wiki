@@ -64,6 +64,7 @@ Default mode. Used for navigation and issuing commands.
 
 The help overlay is centered and lists all keybindings. Press `?` or `Esc` to dismiss it.
 On small terminals it scales to fit and still shows the dismiss hint.
+The overlay includes the `n` keybind for creating a new chat.
 
 ## Insert Mode
 
