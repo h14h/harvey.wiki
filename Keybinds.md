@@ -1,6 +1,6 @@
 <!--
 status: implemented
-related_issues: [17, 51]
+related_issues: [17, 50, 51, 52]
 -->
 
 # Keybinds

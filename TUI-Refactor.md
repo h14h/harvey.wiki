@@ -1,6 +1,6 @@
 <!--
 status: implemented
-related_issues: [42, 43, 44, 45, 46, 47, 48, 50]
+related_issues: [42, 43, 44, 45, 46, 47, 48, 50, 51, 52]
 -->
 
 # TUI Refactor
@@ -131,6 +131,7 @@ Preserved from current implementation. See [Keybinds](Keybinds).
 
 ### Normal Mode
 - `q` - Quit
+- `?` - Show help overlay
 - `j/k` or arrows - Navigate chats
 - `i/a` - Enter insert mode
 - `h/l` - Switch focus areas
