@@ -125,6 +125,10 @@ interface TuiState {
 └────────────────────────────────────────────────────────┘
 ```
 
+## Rendering Notes
+
+- Streaming assistant content wraps to the messages panel width, preferring word boundaries and indenting continuation lines to align with the message label.
+
 ## Keybindings
 
 Preserved from current implementation. See [Keybinds](Keybinds).
