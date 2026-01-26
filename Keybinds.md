@@ -1,6 +1,6 @@
 <!--
 status: implemented
-related_issues: [17]
+related_issues: [17, 51]
 -->
 
 # Keybinds
@@ -59,6 +59,7 @@ Default mode. Used for navigation and issuing commands.
 |-----|--------|
 | `q` | Quit application |
 | `?` | Show help |
+| `Esc` | Toggle help overlay |
 | `Ctrl+l` | Redraw screen |
 
 ## Insert Mode
