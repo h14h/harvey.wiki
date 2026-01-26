@@ -1,6 +1,6 @@
 <!--
 status: implemented
-related_issues: [42, 43, 44, 45, 46, 47, 48]
+related_issues: [42, 43, 44, 45, 46, 47, 48, 50]
 -->
 
 # TUI Refactor
@@ -92,6 +92,7 @@ stdin bytes
 interface TuiState {
   mode: "normal" | "insert";
   focus: "chat-list" | "messages" | "input";
+  showHelp: boolean;
   chats: Array<{ id: number; title: string }>;
   selectedChatIndex: number;
   messages: Array<{ id: number; role: "user" | "assistant"; content: string }>;
